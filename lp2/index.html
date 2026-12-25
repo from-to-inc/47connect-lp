@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="防災用品や避難所運営の提案先を、議会の発言と予算資料から探せます。柏市の事例は登録不要。気になる自治体の根拠と提案例を47Connectで確認できます。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; connect-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none';">
+<title>防災の提案先を探す｜47Connect 確認版</title>
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="city.webp">
+<link rel="stylesheet" href="portal.css">
+<script defer src="catalog.js"></script>
+<script defer src="art.js"></script>
+<script defer src="portal.js"></script>
+</head>
+<body id="top">
+<a href="#results" class="skip">検索結果へ移動</a>
+<header id="site-head">
+ <div class="wrap header-in">
+  <a class="brand" href="#top" aria-label="47Connect トップ" lang="en">47Connect</a>
+  <nav id="nav" aria-label="メインメニュー">
+   <a href="#find" class="active">自治体を見つける</a>
+   <button data-act="sample">柏市の公開例</button><button data-act="guide" class="onlyNav">情報の見方</button>
+   <a href="#about">47Connectとは</a><a class="onlyNav" href="#faq">よくある質問</a>
+   <button data-act="document" class="menuAction">資料請求</button><button data-act="trial" class="menuAction">無料トライアル</button>
+  </nav>
+  <div class="links">
+   <button data-act="saved" class="saved" aria-label="保存した候補を確認"><i data-ico="mark"></i><span>保存<span class="long">した候補</span></span><b id="nSave">0</b></button>
+   <div class="main-actions" id="head-actions"><button class="btn secondary reserve" data-act="document"><i data-ico="doc"></i>資料請求</button><button class="btn orange reserve" data-act="trial">2週間無料で試す</button></div>
+   <button id="burger" type="button" data-act="nav" aria-label="メニュー" aria-controls="nav" aria-expanded="false"><i data-ico="menu"></i></button>
+  </div>
+ </div>
+</header>
+<main>
+ <section class="sky" aria-labelledby="catch">
+  <div class="town" aria-hidden="true"><img src="city.webp" alt="" width="1536" height="1024" fetchpriority="high"></div>
+  <div class="wrap top-in">
+   <div class="intro">
+    <div class="eyebrow"><i data-ico="shield"></i>自治体営業のための防災特集</div>
+    <h1 id="catch">防災の提案先を、<br><span><em>まちの課題</em>から探す。</span></h1>
+    <p class="heroReason">議会の発言と予算資料から、<wbr>自社に合う自治体を見つける。</p>
+    <button type="button" id="budgetJump" data-act="budgetJump"><i data-ico="wallet"></i>予算編成中の<span><b id="budgetN"></b>件</span>を見る</button>
+   </div>
+  </div>
+ </section>
+ <section class="find wrap" id="find" aria-labelledby="find-title">
+  <div class="finder" id="picker">
+   <div class="chooseTitle"><h2 id="find-title">何を提案しますか？</h2><button data-act="reset" class="resetCond" id="resetCond" hidden><i data-ico="reset"></i>条件をクリア</button></div>
+   <div id="topics" role="group" aria-label="商材を選ぶ"></div>
+   <form id="finder" role="search" aria-label="キーワードや地域で絞り込む">
+    <div class="search"><i data-ico="search"></i><input type="search" id="q" maxlength="76" placeholder="例：発電機、備蓄" aria-label="商材や課題をキーワードで検索" autocomplete="off" enterkeyhint="search"><button type="submit" id="run"><i data-ico="search"></i><b>検索</b></button></div>
+    <button type="button" class="filtersOpen" id="filtersOpen" data-act="filters" aria-haspopup="dialog"><i data-ico="filter"></i><span>絞り込み</span><b id="nFilters" hidden></b></button>
+    <select id="region" aria-label="選択した地域" hidden></select><select id="stage" aria-label="選択した検討状況" hidden></select>
+   </form>
+   <div class="applied" id="applied" hidden></div>
+  </div>
+ </section>
+ <section id="results" class="wrap results" aria-labelledby="res-title">
+  <div class="reshead">
+   <div class="headcopy">
+    <div class="resultTitle"><h2 id="res-title">提案先の候補</h2><div id="count" role="status" aria-live="polite"></div></div>
+    <p class="stamp"><i data-ico="clock"></i><time id="checked"></time><span></span><button data-act="guide">情報の見方<i data-ico="help"></i></button></p>
+   </div>
+   <div class="tools">
+    <button id="reselect" data-act="reselect" aria-label="商材や条件を変更" hidden><i data-ico="filter"></i>条件を変更</button>
+    <label class="sort"><i data-ico="sort"></i><select id="sort" aria-label="並び順"><option value="initial">おすすめ順</option><option value="recent">新着順</option><option value="area">地域順</option></select><i data-ico="down"></i></label>
+    <div class="view" role="group" aria-label="表示形式">
+     <button data-view="grid" aria-pressed="true" aria-label="カード表示"><i data-ico="grid"></i></button>
+     <button data-view="list" aria-pressed="false" aria-label="リスト表示"><i data-ico="list"></i></button>
+    </div>
+   </div>
+  </div>
+  <div class="access-info" id="access-info" hidden></div>
+  <div id="results-list"></div>
+  <div class="load"><button class="btn secondary" id="more" data-act="more"></button></div>
+  <p class="notice">自治体の公開資料をもとにした提案先の候補です。議会での発言や予算要求だけでは、予算の成立や発注は確認できません。</p>
+  <div class="takeaway" id="takeaway">
+   <div class="sheetArt" aria-hidden="true"><div class="paper"><b></b><b></b><b></b><b></b></div><i data-ico="download"></i></div>
+   <div id="takeCopy"></div><div id="takeAction"></div>
+  </div>
+ </section>
+ <section class="explainer" id="about">
+  <div class="wrap">
+   <div class="two">
+    <div>
+     <p class="kicker">47Connectとは</p>
+     <h2>公告が出る前に、<br><span>提案できることがあります。</span></h2>
+     <p class="description">47Connectは、議会での発言や予算書を横断して、自社の商材に合う自治体を探せる営業支援ツールです。候補を見つけた後の分析、提案、営業管理もサポートします。</p>
+    </div>
+    <div class="timing">
+     <div class="step"><i data-ico="bubble"></i><div><strong>課題の検討中</strong><p>現場の困りごとを聞き、解決方法を一緒に考える。</p></div></div>
+     <div class="step"><i data-ico="wallet"></i><div><strong>予算の編成中</strong><p>導入方法や費用の目安、他地域の事例を示す。</p></div></div>
+     <div class="step last"><i data-ico="doc"></i><div><strong>入札公告の後</strong><p>公表された仕様や参加条件を確認する。</p></div></div>
+     <small>一般的な流れの一例です。個別事業の検討状況は異なります。</small>
+    </div>
+   </div>
+   <section class="faq" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">よくある質問</h2>
+    <div class="faqGroup">
+     <h3><i data-ico="search"></i>提案先の探し方</h3>
+     <div class="faqRows">
+      <details id="faq-tenders">
+       <summary><span class="faqQ" aria-hidden="true">Q</span><span><span class="phrase">入札情報サービスと</span><wbr><span class="phrase">どう使い分けますか？</span></span></summary>
+       <div class="faqAnswer"><p>公告が出た案件の参加条件や締切は、入札情報サービスで確認できます。47Connectでは、議会での発言や予算資料をもとに、<strong>公告が出る前に話を聞きたい自治体</strong>を探せます。</p></div>
+      </details>
+      <details id="faq-priority">
+       <summary><span class="faqQ" aria-hidden="true">Q</span><span><span class="phrase">どの自治体から</span><wbr><span class="phrase">声をかければいいですか？</span></span></summary>
+       <div class="faqAnswer"><p><strong>自社の商品が役立つ場面を具体的に説明できる自治体</strong>から始めましょう。たとえば発電機を扱うなら、「電源・空調」で絞り、故障や更新の必要性に触れている自治体を優先します。</p></div>
+      </details>
+      <details id="faq-budget">
+       <summary><span class="faqQ" aria-hidden="true">Q</span><span><span class="phrase">予算が決まる前の動きも</span><wbr><span class="phrase">分かりますか？</span></span></summary>
+       <div class="faqAnswer"><p>はい。「予算編成中」には、次年度の事業案や担当課の予算要求が公表された候補を掲載しています。費用の目安や導入事例を紹介するタイミングを考える材料になります。<strong>これらの資料だけでは、予算の成立や発注までは判断できません。</strong></p><button type="button" data-act="budgetJump" class="faqAction">予算編成中の候補を見る<i data-ico="right"></i></button></div>
+      </details>
+     </div>
+    </div>
+    <div class="faqGroup">
+     <h3><i data-ico="doc"></i>情報の根拠と更新</h3>
+     <div class="faqRows">
+      <details id="faq-sources">
+       <summary><span class="faqQ" aria-hidden="true">Q</span><span><span class="phrase">自治体の課題は</span><wbr><span class="phrase">何を根拠にしていますか？</span></span></summary>
+       <div class="faqAnswer"><p>自治体が公表した議会の会議録や予算編成資料などが出典です。詳細の「公開資料で確認できたこと」から原文を読めます。担当課への質問例や提案例は、<strong>営業担当者の仮説</strong>として公表内容と分けて掲載しています。</p></div>
+      </details>
+      <details id="faq-updated">
+       <summary><span class="faqQ" aria-hidden="true">Q</span><span><span class="phrase">掲載情報は</span><wbr><span class="phrase">いつのものですか？</span></span></summary>
+       <div class="faqAnswer"><p>この特集で資料を確認した日は<strong><time id="faqChecked"></time></strong>です。各候補には会議や公表の時期を表示しています。予算や募集状況が変わることもあるため、提案前に自治体の最新の公表資料をご確認ください。</p></div>
+      </details>
+     </div>
+    </div>
+    <div class="faqGroup">
+     <h3><i data-ico="book"></i>資料請求とトライアル</h3>
+     <div class="faqRows">
+      <details id="faq-free">
+       <summary><span class="faqQ" aria-hidden="true">Q</span><span><span class="phrase">どこまで登録なしで</span><wbr><span class="phrase">読めますか？</span></span></summary>
+       <div class="faqAnswer"><p>すべての候補で、地域、課題の要約、検討状況、資料の種類と時期を確認できます。<strong>柏市の事例は登録不要</strong>で、会議資料の原文や担当課への質問例、提案例まで読めます。</p><button type="button" data-act="sample" class="faqAction">柏市の公開例を読む<i data-ico="right"></i></button></div>
+      </details>
+      <details id="faq-choice">
+       <summary><span class="faqQ" aria-hidden="true">Q</span><span><span class="phrase">資料請求と</span><wbr><span class="phrase">無料トライアルの違いは？</span></span></summary>
+       <div class="faqAnswer"><p><strong>気になる1件を深く知りたい方</strong>には資料請求がおすすめです。47Connectの紹介資料と、自治体名・出典・提案例をまとめた提案メモを確認できます。<span class="faqBreak"><strong>複数の提案先を比べたい方</strong>は、2週間の無料トライアルで全候補の詳細を確認できます。保存した候補の比較やCSVのダウンロードもできます。</span></p></div>
+      </details>
+      <details id="faq-preview">
+       <summary><span class="faqQ" aria-hidden="true">Q</span><span><span class="phrase">この確認版で申し込むと</span><wbr><span class="phrase">どうなりますか？</span></span></summary>
+       <div class="faqAnswer"><p>「サンプルで入力」を使うと、個人情報を入れずに申込後の画面を試せます。柏市以外は仮名で表示し、出典へのリンクは柏市の公開例で確認できます。入力内容は送信・保存されず、資料の発送や実際の利用申込もありません。ページを再読み込みすると申込前の表示に戻ります。</p></div>
+      </details>
+     </div>
+    </div>
+   </section>
+  </div>
+ </section>
+ <section class="end" id="next">
+  <div class="wrap" id="last-actions"></div>
+ </section>
+</main>
+<footer><div class="wrap foot-in"><a href="#top" class="brand" lang="en">47Connect</a><div><a href="https://from-to.biz/" target="_blank" rel="noopener noreferrer">運営会社</a><a href="https://from-to.biz/privacy-policy/" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a></div><span>防災特集　確認版</span></div></footer>
+<div class="mobilebar" id="mobilebar">
+ <button class="btn secondary" data-act="document"><i data-ico="doc"></i>資料請求</button>
+ <button class="btn orange" data-act="trial">2週間無料で試す</button>
+</div>
+<div id="printSheet"></div>
+<dialog id="panel" aria-labelledby="panel-title"><div class="dialog-in" id="dialog-in"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p>検索と資料の表示にはJavaScriptをオンにしてください。</p></noscript>
+</body>
+</html>
