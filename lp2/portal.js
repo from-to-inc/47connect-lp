@@ -1,4 +1,5 @@
 'use strict';
+const ARRIVAL=new URLSearchParams(location.search);
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const escapeText=v=>String(v??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS={all:'すべて',supply:'備蓄・物流',shelter:'避難所用品',toilet:'災害用トイレ',power:'電源・空調',operations:'運営・防災DX'};
@@ -171,13 +172,13 @@ function headline(c){return [c.title.slice(0,c.splitAt),c.title.slice(c.splitAt)
  function badge(c){return `<span class="pill ${expired(c)?'ready':c.stage}">${label(c)}</span>`}
  function card(c,i){
    const example=c.free&&access!=='trial', opened=!!c.shown;
-   const title=example?'根拠と提案例を読む':opened?'詳細を見る':'自治体名と根拠を見る';
+   const title=example?'根拠と提案例を読む':opened?'詳細を見る':'概要を見る';
    return `<article class="card ${example?'example':opened?'revealed':'masked'}" data-card="${c.key}" style="--i:${Math.min(i%6,5)}">
      <div class="specimen">
        <div class="badges">${example?`<span class="canRead">${icon('open')}登録不要</span>`:'' }<span class="pill ${expired(c)?'ready':c.stage}">${step(c)}</span>${example?'':`<span class="type">${icon(c.cat)}${CATS[c.cat]}</span>`}</div>
        ${bookmark(c.key)}
      </div>
-     <div class="blurb"><h3><button data-act="detail" data-id="${c.key}" aria-label="${escapeText(locName(c)+'、'+c.title+'。'+(example?'登録不要。':opened?'':'自治体名は申込後に表示。')+title)}">${headline(c)}</button></h3>
+     <div class="blurb"><h3><button data-act="detail" data-id="${c.key}" aria-label="${escapeText(locName(c)+'、'+c.title+'。'+(example?'登録不要。':opened?'':'自治体名は非公開です。')+title)}">${headline(c)}</button></h3>
        <p>${c.lead}</p>
        <div class="meta-row">${icon('doc')}<span>${c.src}</span><time${c.date?' datetime="'+c.date+'"':''}>${fullDate(c)}</time></div>
      </div>
@@ -192,9 +193,9 @@ function headline(c){return [c.title.slice(0,c.splitAt),c.title.slice(c.splitAt)
    const path=delivered?'report':'document';
    const doc=delivered?'請求した資料':air?'資料請求':'資料を請求';
    if(compact||tall){
-    const a=delivered?'もう一度読む':tall?'この1件の根拠と提案例':'1件の提案メモ付き';
+    const a=delivered?'もう一度読む':'紹介資料をメールで';
     return `<button type="button" data-act="${path}" data-id="${delivered?documentKey:k}" class="btn secondary routeBtn"><span>${a}</span><strong>${icon('doc')}${delivered?'資料を見る':'資料請求'}</strong></button>
-    <button type="button" data-act="trial" data-id="${k}" class="btn orange routeBtn"><span>全${LIBRARY.total}件を比較・CSV保存</span><strong>2週間無料で試す</strong></button>`
+    <button type="button" data-act="trial" data-id="${k}" class="btn orange routeBtn"><span>最大5自治体を分析</span><strong>2週間無料で試す</strong></button>`
    }
    return button(path,doc,'secondary '+(air?'reserve':''),delivered?documentKey:k,'doc')+button('trial','2週間無料で試す','orange '+(air?'reserve':''),k)
  }
@@ -202,7 +203,7 @@ function headline(c){return [c.title.slice(0,c.splitAt),c.title.slice(c.splitAt)
    const rows=[['home','自治体名'],['doc','出典・原文リンク'],['bubble','提案と質問の例']];
    const offered=access==='document';
    return `<div class="confidential">
-    <div class="confHead"><span>${icon('lock')}</span><div><h4>${offered?'ほかの自治体も詳しく見る':'この提案先を詳しく見る'}</h4><p>${offered?'全件の詳細は無料トライアルで読めます。':'資料請求か無料トライアルで読めます。'}</p></div></div>
+    <div class="confHead"><span>${icon('lock')}</span><div><h4>${offered?'ほかの自治体も詳しく見る':'この提案先の詳細は非公開です'}</h4><p>${offered?'全件の詳細は無料トライアルで読めます。':'自社の提案先は、無料トライアルのデモ環境で分析できます。'}</p></div></div>
     <div class="ghost">${rows.map(([ic,txt],i)=>`<div><b>${icon(ic)}${txt}</b><span aria-hidden="true" class="conceal i${i}"><i></i><i></i><i></i></span></div>`).join('')}</div></div>
     <div class="exampleBox"><button data-act="sample">${icon('book')}<span>登録せずに柏市の例を読む</span></button></div>`
  }
@@ -228,10 +229,10 @@ function headline(c){return [c.title.slice(0,c.splitAt),c.title.slice(c.splitAt)
   $('#takeaway').hidden=!n;
   $('#takeCopy').innerHTML=all
    ?`<h2>営業会議で使える${n}件の候補リスト</h2><p>確認版では柏市以外は仮名です。担当課への質問例とあわせて保存できます。</p>`
-   :`<h2>自社の提案先を、根拠と一緒に比較。</h2><p>無料トライアルでは、自治体名・予算の状況・担当課への質問例を見比べ、CSVで保存できます。</p>`;
+   :`<h2>自社の提案先を、根拠と一緒に比較。</h2><p>無料トライアルでは、御社専用のデモ環境で、最大5自治体の分析を2週間お試しいただけます。</p>`;
   $('#takeAction').innerHTML=all?button('export','この'+n+'件を取得','primary','','download'):button('trial','2週間無料で試す','orange');
   $('#last-actions').innerHTML=all?`<h2>次に訪ねたい自治体を選びましょう。</h2><p>保存した候補を並べて、提案する順番を考えられます。</p><div class="pairBtns">${button('saved','保存した候補を見る','secondary','','mark')+button('export','CSVで取得','primary','','download')}</div><small>確認版の体験中です。実際の利用開始や送信はありません。</small>`
-   :`<h2><span class="phrase">自社の商材なら、</span><wbr><span class="phrase">どこに提案できる？</span></h2><p>1件を詳しく知りたい方は資料請求。<wbr>複数の候補を比べたい方は無料トライアルへ。</p><div class="pairBtns">${ctas()}</div><small>確認版です。資料請求やトライアルの申込は送信されません。</small>`;
+   :`<h2><span class="phrase">自社の商材なら、</span><wbr><span class="phrase">どこに提案できる？</span></h2><p>1件を詳しく知りたい方は資料請求。<wbr>自社の商材で試したい方は無料トライアルへ。</p><div class="pairBtns">${ctas()}</div>`;
   $$('.menuAction').forEach((el,i)=>{el.dataset.act=all?(i?'restart':'export'):i?'trial':received?'report':'document';el.textContent=all?(i?'体験をリセット':'CSVで取得'):i?'無料トライアル':received?'請求した資料を見る':'資料請求'})
  }
 function empty(text,desc,btn){return `<div class="empty"><div>${icon('search')}</div><h3>${text}</h3><p>${desc}</p>${btn}</div>`}
@@ -305,10 +306,10 @@ function mount(title,body,foot='',back='',size=''){
   const content=c.shown?
    `${c.free&&access!=='trial'?'<div class="exampleNote">'+icon('open')+'登録なしで全文を読める公開例です。</div>':''}${proof(c)}
    ${another&&!detour?`<button class="sibling" data-act="nextDetail" data-id="${another.key}"><span>${pair?'同じ自治体の別テーマ':'同じ分野の別の候補'}<b>${locName(another)}　${another.title}</b></span>${icon(another.shown?'doc':'lock')}</button>`:''}
-   ${access!=='trial'&&c.free?`<div class="sampleNext"><strong>ほかの自治体も詳しく知りたい方へ</strong><p>資料請求では、選んだ別の1件をこの形式で読めます。</p></div>`:''}`
+   ${access!=='trial'&&c.free?`<div class="sampleNext"><strong>自社の商材で試したい方へ</strong><p>無料トライアルでは、御社専用のデモ環境で分析できます。</p></div>`:''}`
    :`<p class="teaser">${c.lead}</p>${budgetMeaning(c)}${lockedCard(c)}`;
   let actions=access==='trial'?button('save','候補に保存','secondary wideSave',k,'mark')+button('export','1件をCSV保存','primary','one','download'):ctas(c.shown?'':'detail',c.free?detour:k);
-  if(detour&&c.free)actions=button('returnLocked','元の候補に戻る','secondary')+button(access==='document'?'trial':'document',access==='document'?'全件を無料で試す':'元の1件を資料請求','primary',detour,'doc');
+  if(detour&&c.free)actions=button('returnLocked','元の候補に戻る','secondary')+button(access==='document'?'trial':'document',access==='document'?'全件を無料で試す':'資料を請求','primary',detour,'doc');
   mount(c.free&&access!=='trial'?'柏市の公開例':'提案先の詳細',intro+content,actions,detour&&c.free?'returnLocked':fromPanel,c.shown?'unlockedView':'lockedView');
  }
  function sampleDetail(){if(mode==='detail'&&!keyOf(selectedCase)?.shown){detour=selectedCase;detail(sample().key,true)}else detail(sample().key)}
@@ -324,7 +325,7 @@ function mount(title,body,foot='',back='',size=''){
   if(resetSelection)compareKeys=savedRows().slice(0,3).map(c=>c.key);
   if(selectedCase)urlSet();selectedCase='';mode='saved';detour='';
   const records=savedRows(), all=access==='trial';
-  const list=records.length?`<div class="bookmarkIntro"><h3>${all?'次に訪ねる候補を比べる':'気になる課題をまとめて確認'}</h3><p>${all?'比較する2〜3件を選んでください。':'候補を開くと概要が読めます。自治体ごとの比較とCSVは無料トライアルでご利用いただけます。'}</p></div>
+  const list=records.length?`<div class="bookmarkIntro"><h3>${all?'次に訪ねる候補を比べる':'気になる課題をまとめて確認'}</h3><p>${all?'比較する2〜3件を選んでください。':'候補を開くと概要が読めます。'}</p></div>
    <div id="savedRows">${records.map(c=>`<div class="srow ${all?'':'compact'}">
     ${all?`<input type="checkbox" value="${c.key}" aria-label="${escapeText(c.city+c.title)}を比較" ${compareKeys.includes(c.key)?'checked':''}>`:''}
     <button data-act="detail" data-id="${c.key}"><span>${locName(c)}　${label(c)} ${c.shown?'':icon('lock')}</span><b>${c.title}</b></button>${bookmark(c.key)}</div>`).join('')}</div><p class="deviceNote">${persist?'保存先はこの端末のブラウザです。':'この画面を開いている間のみ保持します。'}</p>`:empty('気になる課題を保存しましょう','一覧のしおりマークを押すと、ここから候補を見返せます。',button('close','提案先を探す','primary'));
@@ -382,23 +383,22 @@ function mount(title,body,foot='',back='',size=''){
   const options=[c,...CASES.filter(m=>!m.free&&m.key!==c.key)].map(m=>opt(m.key,m.area+'｜'+m.title,c.key===m.key)).join('');
   mode='form';
   const header=doc?'47Connectの資料請求':'無料トライアル <span class="stepHint" aria-label="2ステップの1">1 / 2</span>';
-  const target=doc?`<div class="docSelect"><label for="leadCase">提案メモを受け取る候補 <small>1件</small></label>
+  const target=doc?`<div class="docSelect"><label for="leadCase">気になる候補 <small>1件</small></label>
     <div class="chooseRecord"><span id="pickedLabel">${c.area}｜${c.title}</span><span class="changeCase">変更${icon('down')}</span><select id="leadCase">${options}</select></div>`+
-    `<p>この候補の提案メモと、47Connectの紹介資料を受け取れます。</p></div>`:
-    `<div class="trialLead">${illustration(c.cat)}<div><h3>全${LIBRARY.total}件を見比べ、営業リストに。</h3><p>候補の比較やCSV保存を試せます。</p></div></div>`;
+    `<p>47Connectの紹介資料をメールでお送りします。</p></div>`:
+    `<div class="trialLead">${illustration(c.cat)}<div><h3>2週間、無料で試せます。</h3><p>御社専用のデモ環境で、最大5自治体を分析できます。</p></div></div>`;
   const fields=spec.map(([id,label,type,ph])=>`<label class="leadField" for="field-${id}">${label}<small class="${id==='tel'?'optional':''}">${id==='tel'?'任意':'必須'}</small>
    <input id="field-${id}" type="${type}" ${id==='tel'?'':'required'} autocomplete="off" ${id==='email'?'inputmode="email" autocapitalize="off"':''} maxlength="${id==='email'?160:id==='tel'?28:80}" placeholder="${ph}" value="${escapeText(f.values[id])}" aria-describedby="err-${id}" />
    <span class="bad" id="err-${id}"></span></label>`).join('');
   mount(header,`${target}
-   <div class="noticeTry"><p><b>確認版</b>　送信なし</p><button type="button" data-act="demoFill">${icon('edit')}サンプルで入力</button></div>
-   <p class="deviceNote">「サンプルで入力」でお試しください。柏市以外は仮名で表示します。</p>
    <form autocomplete="off" id="leads" novalidate data-clarity-mask="true">
     <div class="leadFields">${fields}</div>
+    <input class="hp" type="text" name="lf_hp" id="field-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="agreement"><label><input id="privacy" type="checkbox" required ${f.values.privacy?'checked':''} aria-describedby="err-privacy"><span>プライバシーポリシーに同意する <small>必須</small></span></label><a href="https://from-to.biz/privacy-policy/" target="_blank" rel="noopener noreferrer">内容を確認${icon('link')}</a></div>
     <span class="bad" id="err-privacy"></span>
     <p class="apiErr" role="alert"></p>
    </form>`,
-   `<button class="btn ${doc?'primary':'orange'}" type="submit" form="leads" data-submit="${f.kind}">${icon(doc?'doc':'check')}${doc?'資料を請求して1件を読む':'次へ（希望条件）'}</button>`,f.back,'leadDialog');
+   `<button class="btn ${doc?'primary':'orange'}" type="submit" form="leads" data-submit="${f.kind}">${icon(doc?'doc':'check')}${doc?'資料を請求する':'次へ（希望条件）'}</button>`,f.back,'leadDialog');
   $('#leads').addEventListener('submit',e=>{e.preventDefault();validateLead()});
   $('#leads').addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');const id=e.target.id.replace('field-','');const msg=document.getElementById('err-'+id);if(msg)msg.textContent=''});
   if(doc)$('#leadCase').onchange=()=>{f.key=$('#leadCase').value;const row=keyOf(f.key);$('#pickedLabel').textContent=row.area+'｜'+row.title};
@@ -425,6 +425,7 @@ function mount(title,body,foot='',back='',size=''){
    bad(id,input,issue)
   }
   f.values.privacy=$('#privacy').checked;
+  f.bot=Boolean($('#field-hp').value);
   bad('privacy',$('#privacy'),f.values.privacy?'':'同意のチェックが必要です。');
   if(err.length){err[0].focus();err[0].scrollIntoView({block:'center',behavior:'instant'});return}
   if(f.kind==='document')submitLead();else trialSetup()
@@ -432,14 +433,14 @@ function mount(title,body,foot='',back='',size=''){
  function trialSetup(){
   const f=activeLead;if(!f)return;
   mode='setup';const c=keyOf(f.key);
-  mount('トライアルの希望条件'+(f.returning?'':' <span class="stepHint" aria-label="2ステップの2">2 / 2</span>'),`<div class="leadIntro"><b>自社の商材に合う候補を優先して表示</b><p>${f.returning?'連絡先の再入力は不要です。':''}ご希望の項目だけお選びください。</p></div>
+  mount('トライアルの希望条件'+(f.returning?'':' <span class="stepHint" aria-label="2ステップの2">2 / 2</span>'),`<div class="leadIntro"><b>ご関心の分野と地域を教えてください</b><p>${f.returning?'連絡先の再入力は不要です。':''}ご希望の項目だけお選びください。</p></div>
     <form id="trialPrefs" data-clarity-mask="true" autocomplete="off">
      <fieldset class="picks"><legend>特に確認したい分野</legend>
        ${Object.entries(CATS).map(([cat,title])=>`<label><input type="radio" name="field" value="${cat}" ${cat===f.cat?'checked':''}><span>${icon(cat==='all'?'grid':cat)}${cat==='all'?'すべて':title}</span></label>`).join('')}
      </fieldset>
      <label for="scope" class="leadField">優先したい地域<div class="selectBox"><select id="scope">${opt('all','全国',!f.industry)}${AREAS.map(r=>opt(r,r,r===f.industry)).join('')}</select>${icon('down')}</div></label>
-     <div class="whatTrial"><p>実際のトライアルは、事前に商材を伺い、専用環境をご用意します。</p><p>確認版では送信・アカウント作成はありません。</p></div><p class="apiErr" role="alert"></p>
-    </form>`, `<button class="btn orange" type="submit" form="trialPrefs" data-submit="trial">${icon('open')}無料トライアルを体験する</button>`,f.returning?f.back:'formReturn','leadDialog');
+     <div class="whatTrial"><p>トライアルは、事前に商材を伺い、専用環境をご用意します。</p></div><p class="apiErr" role="alert"></p>
+    </form>`, `<button class="btn orange" type="submit" form="trialPrefs" data-submit="trial">${icon('open')}無料トライアルを申し込む</button>`,f.returning?f.back:'formReturn','leadDialog');
   const sync=()=>{f.cat=$('#trialPrefs input:checked').value;f.industry=$('#scope').value};
   $('#trialPrefs').addEventListener('change',sync);
   $('#trialPrefs').addEventListener('submit',e=>{e.preventDefault();sync();submitLead()})
@@ -535,23 +536,41 @@ function mount(title,body,foot='',back='',size=''){
   const budget={plan:'課題の検討段階です。予算の有無や時期は別途確認が必要です。',budget:'予算編成中の資料です。金額の確定や発注を示すものではありません。',ready:'整備・運用の状況と、追加調達の予定を分けて確認しましょう。',coop:'民間連携の募集です。参加条件や費用の扱いを確認しましょう。'};
   return {...c,...demoNotes[c.key],shown:true,example:true,fact:c.lead,budget:budget[c.stage],doc:c.src,spot:'確認版では自治体名は仮名です。原文リンクは柏市の公開例でご覧いただけます。',url:''}
  }
- function submitLead(){
-  if(!activeLead||!panel.open)return;
-  const f=activeLead, doc=f.kind==='document';
-  const data={rows:LIBRARY.rows.filter(c=>!doc||c.key===f.key).map(previewRecord)};
-   track('preview_complete',f.kind,f.key);
-   f.values=null;activeLead=null;pending=null;
-   if(doc){access='document';documentKey=f.key;CASES=CASES.map(row=>row.key===f.key?data.rows[0]:row)}
-   else{
-    access='trial';CASES=data.rows.slice();
-    const score=r=>Number(r.cat===f.cat)*3+Number(r.area===f.industry)*2+Number(saved.has(r.key));
-    CASES.sort((a,b)=>score(b)-score(a));topic='all';$('#q').value='';$('#stage').value=$('#region').value='all';$('#sort').value='initial';limit=CASES.length;
-   }
-   detour='';fromPanel='';selectedCase='';render(false);
-   if(doc){report(true);return}
-   if(f.context==='saved'&&saved.size>=2){compareKeys=savedRows().slice(0,3).map(r=>r.key);compare();toast('サンプルで比較できます');return}
-   if(f.context==='detail'||f.context==='report'){detail(f.key);$('.modal-main').insertAdjacentHTML('afterbegin','<p class="trialOn">'+icon('check')+'全'+LIBRARY.total+'件を表示しました。柏市以外は仮名です。</p>');return}
-   closePanel();$('#results').scrollIntoView({block:'start'});toast('トライアル体験を開始しました')
+ // 資料請求・無料トライアルの受付先は LP1（/lp1/）と同じ。応答は読めない形（no-cors）で送る
+ const LEAD_ENDPOINT='https://script.google.com/macros/s/AKfycbyHsoAY87mmbEW5ix82MKml8aWDso-SkhQnSPVrIHxMXG9iqtl_uPb8OgxNfUNKKOZ2/exec';
+ function leadPayload(f){
+  const doc=f.kind==='document', wants=[];
+  if(doc){const c=keyOf(f.key);wants.push('LP2で選んだ候補: '+c.area+'｜'+c.title)}
+  else{
+   if(f.cat&&f.cat!=='all')wants.push('LP2で確認したい分野: '+CATS[f.cat]);
+   if(f.industry&&f.industry!=='all')wants.push('LP2で優先したい地域: '+f.industry)
+  }
+  const p={form_type:doc?'document':'trial',company:f.values.company,name:f.values.name,email:f.values.email,tel:f.values.tel,privacy_agreed:f.values.privacy===true,
+   municipalities:[],service:'',muni_count:'',issues:[],wants,page:location.origin+location.pathname,referrer:document.referrer,submitted_at:new Date().toISOString(),form_version:'lp2-v1'};
+  ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid'].forEach(k=>{if(ARRIVAL.get(k))p[k]=ARRIVAL.get(k)});
+  return p
+ }
+ async function submitLead(){
+  if(!activeLead||!panel.open||activeLead.sending)return;
+  const f=activeLead, btn=$('.modal-foot [type="submit"]'), err=$('.modal-main .apiErr'), text=btn.innerHTML;
+  f.sending=true;err.textContent='';btn.disabled=true;btn.textContent='送信しています…';
+  try{
+   // 見えない欄が埋まっている＝ロボットの入力。送らずに受け付けの画面だけ出す
+   if(!f.bot)await fetch(LEAD_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(leadPayload(f))});
+   track('lead_sent',f.kind,f.key);
+   if(activeLead===f)doneView(f.kind);else toast(f.kind==='document'?'資料請求を受け付けました':'お申し込みを受け付けました')
+  }catch{
+   f.sending=false;
+   if(activeLead===f&&btn.isConnected){err.textContent='送信できませんでした。通信の状態を確かめて、もう一度押してください。';btn.disabled=false;btn.innerHTML=text;err.scrollIntoView({block:'nearest'})}
+   else toast('送信できませんでした。もう一度お申し込みください。')
+  }
+ }
+ function doneView(kind){
+  const doc=kind==='document';
+  activeLead=null;mode='done';
+  mount(doc?'資料請求を受け付けました':'お申し込みを受け付けました',
+   `<div class="leadIntro"><b>ありがとうございます。</b><p>${doc?'ご入力いただいたメールアドレスあてに、担当者からご連絡します。':'トライアルで分析する自治体について、担当者からご入力いただいたメールアドレスあてにご相談のご連絡をします。'}</p></div>`,
+   button('close','閉じる','primary'),'','leadDialog')
  }
 
  function guideContent(c){
